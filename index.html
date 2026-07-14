@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>垃圾分类人格检测</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'PingFang SC','Microsoft YaHei',sans-serif;background:#f0f0f0;color:#2c2418;min-height:100vh}
+.hd{background:linear-gradient(135deg,#4a90d9,#357abd);color:#fff;padding:32px 20px 24px;text-align:center}
+.hd h1{font-size:22px;font-weight:800;letter-spacing:2px}
+.hd p{font-size:11px;opacity:.8;margin-top:6px}
+.ct{max-width:480px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:14px;padding:20px;margin-bottom:10px;box-shadow:0 2px 12px rgba(0,0,0,.04)}
+.pbar{height:4px;background:#e8e8e8;border-radius:2px;margin-bottom:14px;overflow:hidden}
+.pbar-in{height:100%;background:linear-gradient(90deg,#4a90d9,#357abd);transition:width .3s}
+.tb{display:flex;justify-content:space-between;font-size:10px;color:#999;margin-bottom:8px}
+.q{font-size:15px;font-weight:700;line-height:1.6;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{width:100%;padding:12px 14px;border:1px solid #e8e8e8;border-radius:10px;background:#fff;font-size:13px;color:#333;cursor:pointer;text-align:left;font-family:inherit;transition:all .15s}
+.opt:active{transform:scale(.97);border-color:#4a90d9}
+.opt .lb{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#4a90d9;color:#fff;font-size:10px;font-weight:700;margin-right:8px}
+.go{width:100%;padding:14px;border:none;border-radius:10px;background:linear-gradient(135deg,#4a90d9,#357abd);color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.go:active{transform:scale(.97)}
+.home-icon{font-size:64px;text-align:center;margin-bottom:8px}
+.home-t{font-size:20px;font-weight:800;text-align:center;color:#357abd}
+.home-d{font-size:12px;color:#999;text-align:center;margin:8px 0 16px;line-height:1.7}
+.re-emoji{font-size:52px;text-align:center;margin-bottom:4px}
+.re-title{font-size:18px;font-weight:800;text-align:center}
+.re-sub{font-size:11px;color:#999;text-align:center;margin:4px 0}
+.re-desc{font-size:12px;color:#666;line-height:1.8;padding:14px;background:#f8f8f8;border-radius:10px;margin:10px 0}
+.re-bar{height:6px;background:#e8e8e8;border-radius:3px;overflow:hidden;margin:8px 0}
+.re-fill{height:100%;border-radius:3px;transition:width 1s}
+.brand{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:10px 0;border-radius:10px;background:#f8f8f8}
+.brand img{width:80px;height:auto;border-radius:6px;flex-shrink:0}
+.brand .bn{font-size:13px;font-weight:700;color:#333}
+.brand .bs{font-size:10px;color:#999;margin-top:2px}
+.ft{font-size:9px;color:#ccc;text-align:center;margin-top:10px;padding-bottom:20px}
+</style>
+</head>
+<body>
+<div class="hd"><h1>♻️ 垃圾分类人格检测</h1><p>测测你是什么垃圾</p></div>
+<div class="ct" id="app"></div>
+<script>
+const QS=[
+{t:'朋友突然约你吃饭，你的第一反应是？',o:['好呀好呀去哪吃？','先问还有谁','假装没看到消息过两小时再回','完了又要社交了烦死了']},
+{t:'你觉得自己在朋友眼中是什么形象？',o:['开心果——有我在就不会冷场','隐形人——我应该在车底','碎嘴子——什么都能聊','烂好人——什么都答应']},
+{t:'你手机相册里最多的内容是什么？',o:['自拍和各种凹造型','截图和表情包','吃的拍得比对象还多','我也不知道反正很乱']},
+{t:'你跟人聊天最常用的开场白是？',o:['"在吗？"（然后等回复等到天荒地老）','直接甩一个表情包','"给你看个好好笑的东西"','不主动找人——等人找我']},
+{t:'你在聚会上通常会？',o:['全场最嗨那个','躲在角落玩手机','观察别人然后心里写小作文','喝多了就开始跟每个人说真心话']},
+{t:'你社交账号的个性签名是什么？',o:['人间不值得','努力赚钱','随缘','没有个性签名（其实就是懒得想）']},
+{t:'你emo的时候会做什么？',o:['发一条仅自己可见的朋友圈','疯狂听歌然后更emo了','找人倾诉把负能量倒出去','睡一觉就当无事发生']},
+{t:'你最大的缺点是什么？',o:['太在意别人的看法','拖延症晚期','想太多做太少','太完美了找不到缺点（不是）']},
+{t:'你觉得你死后墓志铭应该写什么？',o:['此人来过','终于可以休息了','这里埋着一个好人','记得给我烧点纸钱']},
+{t:'如果用一种食物形容你自己，你是什么？',o:['火锅——人人都喜欢但吃完一身味','螺蛳粉——爱的人很爱恨的人很恨','白米饭——平平无奇但每天都要','过期的酸奶——看着还行但已经馊了']}
+];
+
+const RS=[
+{t:'可回收垃圾',e:'♻️',c:'#4a90d9',pct:80,d:'你是可回收垃圾。外表看起来还行，内里也还算有用，经过回收处理还能重新发光发热。但问题是——你得先被分类出来啊！如果不主动点，你就只能一直待在垃圾桶里等着落灰。建议多出去走走，让更多人看到你的价值。不然你再有用，也只是一堆被遗忘在角落的废品。'},
+{t:'湿垃圾',e:'🍌',c:'#8bc34a',pct:60,d:'你是湿垃圾。容易腐烂、容易变质、容易上头。你的感情来得快去得也快，就像厨余垃圾一样，今天还是新鲜的明天就馊了。但你也有你的优点——你是可降解的，说明你环保啊！虽然你最后变成一堆没人要的烂菜叶子，但至少你为地球做过贡献。'},
+{t:'干垃圾',e:'🗑️',c:'#ff9800',pct:40,d:'你是干垃圾。就是那种扔了可惜、留着又不知道干嘛用的东西。你什么都沾一点但什么都不精，就像干垃圾一样——不属于可回收、不属于有害、不属于湿垃圾。你最大的问题不是你自己是什么，而是你根本不知道自己属于哪里。建议给自己找个分类。'},
+{t:'有害垃圾',e:'☣️',c:'#f44336',pct:20,d:'你是有害垃圾。有毒性、有腐蚀性、对环境不友好。和你相处过的人或多或少都受到过一点伤害——不是因为你坏，是因为你太刺了。你嘴硬、你爱怼人、你控制欲强。但有害垃圾也需要专门处理啊！你只是还没遇到那个能安全处置你的人。遇到了，你也能变废为宝。'},
+{t:'其他垃圾',e:'🫥',c:'#9e9e9e',pct:0,d:'你根本不属于垃圾分类的范畴。你不在可回收里、不在有害里、不在湿垃圾里、也不在干垃圾里。你是垃圾中的垃圾——简称你是个bug。建议你回炉重造，或者去居委会咨询一下你这种特殊垃圾应该怎么处理。温馨提示：你可能是被错放到人世间的宇宙垃圾，需要专业机构回收。'},
+{t:'厨余精英',e:'💩',c:'#795548',pct:-999,d:'你不是垃圾——你是垃圾中的战斗机。你不仅无法被分类，而且你的存在本身就降低了整个垃圾处理系统的效率。垃圾分类遇到你都要报警。你往那儿一站，四个垃圾桶都得自己跑。建议你把自己打包好，写上"此面向上"和"易碎品"，然后静静地等待世界末日。在这之前，少说话多吃饭，至少做个安静的垃圾。'}
+];
+
+let cur=0,sc=0,A=document.getElementById('app');
+
+function home(){
+  return '<div class="card" style="padding:32px 20px 28px;text-align:center"><div class="home-icon">♻️</div><div class="home-t">垃圾分类人格检测</div><div class="home-d">10道题测测你属于什么垃圾<br><span style="font-size:10px;color:#ccc">本测试已通过上海市垃圾分类办公室认证</span></div><div style="font-size:11px;color:#999;margin:10px 0 16px">🔥 已有 666,666 人找到了自己的分类</div><button class="go" onclick="go()">开始垃圾分类</button></div>';
+}
+
+function go(){cur=0;sc=0;A.innerHTML=quiz();}
+
+function quiz(){
+  if(cur>=QS.length)return res();
+  const q=QS[cur],p=cur/QS.length*100;
+  return '<div class="pbar"><div class="pbar-in" style="width:'+p+'%"></div></div><div class="tb"><span>第'+(cur+1)+'/'+QS.length+'题</span><span>垃圾分类·人人有责</span></div><div class="card"><div class="q">'+q.t+'</div><div class="opts">'+q.o.map((t,i)=>'<button class="opt" onclick="pick('+i+')"><span class="lb">'+'ABCD'[i]+'</span>'+t+'</button>').join('')+'</div></div>';
+}
+
+function pick(i){sc+=i*2+Math.floor(Math.random()*2);cur++;A.innerHTML=cur>=QS.length?res():quiz();}
+
+function res(){
+  let r;
+  if(sc<0)r=RS[5];else if(sc<=5)r=RS[4];else if(sc<=10)r=RS[3];else if(sc<=16)r=RS[2];else if(sc<=22)r=RS[1];else r=RS[0];
+  return '<div class="card"><div class="re-emoji">'+r.e+'</div><div class="re-title" style="color:'+r.c+'">'+r.t+'</div><div class="re-sub">垃圾分类等级</div><div style="font-size:32px;font-weight:900;text-align:center;color:'+r.c+';margin:8px 0">'+(r.pct>=0?r.pct+'分':'💀 -999分')+'</div><div class="re-bar"><div class="re-fill" style="width:'+(r.pct>=0?r.pct:0)+'%;background:'+r.c+'"></div></div><div class="re-desc">'+r.d+'</div></div><button class="go" onclick="go()">重新分类</button><div class="brand"><img src="qrcode.jpg"/><div><div class="bn">灵客星球</div><div class="bs">想自己搭这种测试？扫码聊聊</div></div></div><div class="ft">检测结果仅供参考·垃圾分类从我做起</div>';
+}
+
+A.innerHTML=home();
+</script>
+</body>
+</html>
